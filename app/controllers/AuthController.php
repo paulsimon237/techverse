@@ -34,6 +34,9 @@ class AuthController {
             }
 
             // Generate token using Firebase Auth
+            if (!$this->firebaseAuth) {
+                return ['status' => 'error', 'message' => 'Authentication service is not available'];
+            }
             try {
                 $customToken = $this->firebaseAuth->createCustomToken((string)$user['id']); // Ensure ID is a string
                 if (!empty($customToken)) {
@@ -67,6 +70,9 @@ class AuthController {
 
     // Verify token method
     public function verifyToken($token) {
+        if (!$this->firebaseAuth) {
+            return ['status' => 'error', 'message' => 'Authentication service is not available'];
+        }
         try {
             $verifiedIdToken = $this->firebaseAuth->verifyIdToken($token);
             return ['status' => 'success', 'uid' => $verifiedIdToken->getPayload()['sub']];
@@ -100,6 +106,9 @@ class AuthController {
 
     // Firebase login method
     public function firebaseLogin($idToken, $roleType) {
+        if (!$this->firebaseAuth) {
+            return 'Authentication service is not available';
+        }
         try {
             $verifiedIdToken = $this->firebaseAuth->verifyIdToken($idToken);
             $uid = $verifiedIdToken->getClaim('sub');
